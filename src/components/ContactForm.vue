@@ -21,10 +21,25 @@
             <ErrorMessage name="phone" class="error-feedback" />
         </div>
         <div class="form-group form-check">
-            <input name="favorite" type="checkbox" class="form-check-input" v-model="contactLocal.favorite" />
+            <input id="favorite" name="favorite" type="checkbox" class="form-check-input" v-model="contactLocal.favorite" />
             <label for="favorite" class="form-check-label">
                 <strong>Liên hệ yêu thích</strong>
             </label>
+        </div>
+        <div v-if="contactLocal.favorite" class="card card-body mb-3 interest-box">
+            <strong>Sở thích</strong>
+            <div v-for="opt in interestOptions" :key="opt.value" class="mt-2">
+                <div class="form-check">
+                    <input :id="'interest-' + opt.value" type="checkbox" class="form-check-input" :value="opt.value" v-model="contactLocal.interests" />
+                    <label :for="'interest-' + opt.value" class="form-check-label">{{ opt.label }}</label>
+                </div>
+                <div v-if="opt.children && contactLocal.interests.includes(opt.value)" class="ml-4">
+                    <div v-for="child in opt.children" :key="child.value" class="form-check">
+                        <input :id="'interest-' + child.value" type="checkbox" class="form-check-input" :value="child.value" v-model="contactLocal.interests" />
+                        <label :for="'interest-' + child.value" class="form-check-label">{{ child.label }}</label>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="form-group">
             <button class="btn btn-primary">Lưu</button>
@@ -40,6 +55,7 @@
 <script>
 import * as yup from "yup";
 import { Form, Field, ErrorMessage } from "vee-validate";
+import { interestOptions, cleanInterests } from "@/constants/interests";
 export default {
     components: {
         Form,
@@ -69,14 +85,22 @@ export default {
                     "Số điện thoại không hợp lệ."
                 ),
         });
+        // Liên hệ cũ chưa có sở thích thì tạo mảng rỗng
+        if (!Array.isArray(this.contact.interests)) {
+            this.contact.interests = [];
+        }
         return {
             contactLocal: this.contact,
             contactFormSchema,
+            interestOptions,
         };
     },
     methods: {
         submitContact() {
-            this.$emit("submit:contact", this.contactLocal);
+            const data = { ...this.contactLocal };
+            // Chỉ lưu sở thích khi là liên hệ yêu thích
+            data.interests = data.favorite ? cleanInterests(data.interests) : [];
+            this.$emit("submit:contact", data);
         },
         deleteContact() {
             this.$emit("delete:contact", this.contactLocal._id);
@@ -93,4 +117,11 @@ export default {
 </script>
 <style scoped>
 @import "@/assets/form.css";
+.interest-box {
+    max-height: 340px;
+    overflow-y: auto;
+}
+.interest-box label {
+    margin-top: 0;
+}
 </style>

@@ -1,7 +1,13 @@
 <script>
+import { describeInterests } from "@/constants/interests";
 export default {
  props: {
   contact: { type: Object, required: true },
+ },
+ computed: {
+  interestLabels() {
+   return describeInterests(this.contact.interests);
+  },
  },
 };
 </script>
@@ -27,6 +33,10 @@ export default {
    <strong>Liên hệ yêu thích:&nbsp;</strong>
    <i v-if="contact.favorite" class="fas fa-check"></i>
    <i v-else class="fas fa-times"></i>
+  </div>
+  <div v-if="contact.favorite && interestLabels.length" class="p-1">
+   <strong>Sở thích:&nbsp;</strong>
+   {{ interestLabels.join(", ") }}
   </div>
  </div>
 </template>

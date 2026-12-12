@@ -14,12 +14,13 @@ export default {
     data() {
         return {
             contact: {
-                name: "",
-                email: "",
-                address: "",
-                phone: "",
-                favorite: false,
-            },
+    name: "",
+    email: "",
+    address: "",
+    phone: "",
+    favorite: false,
+    interests: [],
+},
         };
     },
     methods: {
